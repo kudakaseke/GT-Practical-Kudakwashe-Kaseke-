@@ -1,14 +1,6 @@
-@font-face {
-    font-family: Inter;
-    src: url("./inter.woff2") format("woff2");
-    font-style: normal;
-    font-weight: 100 900;
-    font-display: swap;
-}
-
 :root {
     color-scheme: light;
-    font-family: "Oktah Neue", "Okta Neue", OktaNeue, Inter, "Segoe UI", system-ui, sans-serif;
+    font-family: "Oktah Neue", "Okta Neue", OktaNeue, "Segoe UI", system-ui, sans-serif;
     color: #182821;
     background: #f5f7f4;
     --muted: #52635a;
@@ -124,7 +116,6 @@ body, h1, p {
 }
 
 h1 {
-    font-family: Inter, system-ui, sans-serif;
     font-size: clamp(2rem, 4vw, 2.625rem);
     font-weight: 800;
     line-height: 1.13;
