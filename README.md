@@ -4,31 +4,34 @@ A local web application for creating, viewing, and cancelling demo USD transfers
 
 ## Start on Windows
 
-Open PowerShell in `GT Practical`. With Python 3.13 or newer installed, run the following commands. The project uses Python's standard library, so there are no packages to install.
+Open PowerShell in the repository root, the folder containing `app.py`. With Python 3.13 or newer installed, run the following commands. The project uses Python's standard library, so there are no packages to install.
 
 ```powershell
 python -m database.setup
 python app.py
 ```
 
-Open [http://127.0.0.1:8000](http://127.0.0.1:8000) and sign in with a demo customer name such as **Kudakwashe Kaseke**. The Home page links to **Send Money** and **Transaction History**. Use **Ctrl+C** in PowerShell to stop the server. Setup creates `database/wiremit.sqlite3` with fictional data on first run. Running setup again keeps any changes you made in the app.
+Open [http://127.0.0.1:8000](http://127.0.0.1:8000) and sign in with a demo customer name such as **Kudakwashe Kaseke**. The Home page links to **Send Money** and **Transaction History**. Use **Ctrl+C** in PowerShell to stop the server.
+
+The repository includes a demo copy of `database/wiremit.sqlite3`. The setup command creates and seeds the file if it is missing and preserves existing records when run again.
 
 ## Where to look
 
 | Location | What goes there |
 | --- | --- |
-| `app.py` | Fee calculation, input validation, API routes, and the local web server |
-| `database/` | Table definitions, sample data, the three SQL reports, and the setup command |
-| `web/` | Four editable pages in `signin.html`, `home.html`, `sendmoney.html`, and `transaction.html`, with shared styling and JavaScript |
-| `tests/` | Automated fee and API tests |
-| `.github/workflows/` | The workflow that runs tests on each push and pull request |
+| [`app.py`](app.py) | Fee calculation, input validation, API routes, and the local web server |
+| [`database/`](database/) | The SQLite file `wiremit.sqlite3`, schema, sample data, reports, and setup command |
+| [`Web/`](Web/) | [`signin.html`](Web/signin.html), [`home.html`](Web/home.html), [`sendmoney.html`](Web/sendmoney.html), and [`transactionhistory.html`](Web/transactionhistory.html), with shared [`#style.css`](Web/%23style.css) and [`app.js`](Web/app.js) |
+| [`tests/test_transfers.py`](tests/test_transfers.py) | Automated fee and API tests |
+| [`Dockerfile`](Dockerfile) and [`docker-compose.yml`](docker-compose.yml) | The app image and the database setup and API services |
+| [`.github/workflows/tests.yml`](.github/workflows/tests.yml) | The GitHub Actions workflow that checks Python and Docker Compose |
 
 ## How the five tasks are handled
 
-1. **Database.** `database/schema.sql` defines customers, recipients, and transfers. Foreign keys enforce that the selected recipient belongs to the transfer's customer. Constraints enforce the amount limits, fee minimum, total, and allowed statuses. `database/seed.sql` adds three customers, four recipients, and ten transfers. `database/queries.sql` contains the three reports.
+1. **Database.** `database/schema.sql` defines customers, recipients, and transfers. Foreign keys enforce that the selected recipient belongs to the transfer's customer. Constraints enforce the amount limits, fee minimum, total, and allowed statuses. `database/seed.sql` adds three customers, four recipients, and ten transfers to a fresh database. `database/queries.sql` contains the three reports.
 2. **Fee.** `calculate_fee` in `app.py` applies 3%, enforces a USD 2.00 minimum, and rounds half up to the nearest cent. The original `0.3` charged 30%, `==` compared without applying the minimum, and `round(fee)` rounded to whole dollars. The tests cover every example in the brief and an extra rounding case.
 3. **API and web page.** The API validates input and saves new transfers as `PENDING`. A single conditional database update ensures only one request can cancel a pending transfer. The browser uses these same endpoints to create transfers, show history, filter by status, and cancel. It calls `/quote` for the live fee preview, so the preview and the saved transfer use the same calculation.
-4. **Run it anywhere.** The `Dockerfile` packages the API and pages. Compose runs a short setup job that loads the schema and sample data into a shared volume before starting the API. `.env.example` documents the local and Compose settings. GitHub Actions runs the Python tests, starts Compose, and checks the API and sample data on each push and pull request.
+4. **Run it anywhere.** The `Dockerfile` packages the API and pages. Compose runs a short setup job that loads the schema and sample data into a shared volume before starting the API. `.env.example` documents the local and Compose settings. The GitHub Actions workflow verifies the tests and Docker Compose setup.
 5. **Present.** Follow the walkthrough below to create a valid transfer, see an invalid request rejected, cancel a pending transfer, and show all three SQL reports.
 
 ## Run the tests and reports
@@ -48,11 +51,12 @@ With Docker and Compose installed, run this from the project folder. The default
 docker compose up --build
 ```
 
-Compose builds one image for both services. `db-init` exits with code `0` after seeding the database. When the API prints its running address, open the app or check [the health endpoint](http://127.0.0.1:8000/health) for `{"status":"ok"}`. Use the `WEB_PORT` value in the URL if you changed it.
+Compose builds one image for both services. `db-init` prepares a SQLite database in the `sqlite-data` volume and exits with code `0`. A fresh volume starts with three customers, four recipients, and ten transfers. Once `api` starts, open [the app](http://127.0.0.1:8000/) or check [the health endpoint](http://127.0.0.1:8000/health) for `{"status": "ok"}`. Use your `WEB_PORT` value in the URL if you changed it.
 
-To show the SQL reports against the Docker database, use a second terminal.
+To check the service status and show the SQL reports against the Docker database, use a second terminal in the repository root.
 
 ```powershell
+docker compose ps -a
 docker compose exec api python -m database.setup --reports
 ```
 
@@ -67,11 +71,15 @@ Run `docker compose down` to stop the services. Compose keeps the demo database 
 
 Set local environment variables in PowerShell before running setup and the server, for example `$env:DB_PATH = 'database/demo.sqlite3'`. SQLite uses a local file and has no database password.
 
+## GitHub Actions
+
+The **Transfer tests** workflow runs on pushes and pull requests. To run it manually, open **Actions → Transfer tests → Run workflow**. The workflow runs the Python tests, starts Docker Compose, checks all four pages and their assets, verifies the seed counts, and runs the SQL reports.
+
 ## API
 
 | Method and path | Result |
 | --- | --- |
-| `GET /health` | `200` with `{"status":"ok"}`, or `503` if the database is unavailable |
+| `GET /health` | `200` with `{"status": "ok"}`, or `503` if the database is unavailable |
 | `POST /transfers` | Accepts `customerId`, `recipientId`, and USD `amount`. Returns `201` with the transfer or `400` with a validation error |
 | `GET /transfers/{id}` | Returns the transfer, or `404` for a missing ID |
 | `PATCH /transfers/{id}/cancel` | Returns the cancelled transfer, `409` for a transfer that is no longer pending, or `404` for a missing ID |
@@ -82,12 +90,12 @@ Set local environment variables in PowerShell before running setup and the serve
 
 ## Walkthrough for the call
 
-For a fresh rehearsal, set `$env:DB_PATH = 'database/rehearsal.sqlite3'` in PowerShell before running setup and starting the app. Choose a filename you haven't used before so you start with the original sample data. If port 8000 is already in use, set `$env:APP_PORT = '8001'` in that PowerShell window and open `http://127.0.0.1:8001` for the rehearsal.
+Start the rehearsal with a fresh database. Set `$env:DB_PATH = 'database/rehearsal.sqlite3'` in PowerShell before running setup and starting the app. If that file already exists, choose a new filename to get the original sample data. If port 8000 is already in use, set `$env:APP_PORT = '8001'` in that PowerShell window and open `http://127.0.0.1:8001` for the rehearsal.
 
 1. Follow **Start on Windows** and sign in as **Kudakwashe Kaseke**. Open **Send Money** and choose a saved recipient. Enter `100.00`, point out the **$3.00** fee and **$103.00** total, then create the transfer.
 2. Enter `9.99` and submit. Show the amount validation message. Open **Transaction History** and check that the valid transfer is the newest row and shows **Pending**.
 3. Cancel the pending transfer you created. Select **Cancelled** in the history filter to find it again.
-4. In a second PowerShell window in `GT Practical`, set `DB_PATH` to the same filename if you used one for the rehearsal. Run `python -m database.setup --reports`. Show an older pending transfer, the monthly rollup, and **Nyasha Banda** as a customer with no transfers in the sample data.
+4. In a second PowerShell window in the repository root, set `$env:DB_PATH` to the same file you used for the rehearsal. Run `python -m database.setup --reports`. Show an older pending transfer, the monthly rollup, and **Nyasha Banda** as a customer with no transfers in the fresh sample data.
 5. Explain why whole cents let the fee and SQL totals use exact arithmetic. For a next step, describe how server-side authentication would replace demo sign-in and limit access to each customer's own records.
 
 ## Choices and assumptions
