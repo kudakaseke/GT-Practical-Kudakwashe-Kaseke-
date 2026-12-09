@@ -1,14 +1,99 @@
-# GT-Practical-Kudakwashe-Kaseke-
+# Wiremit Transfers
 
-## SQLite database
+A local web application for creating, viewing, and cancelling demo USD transfers. It uses Python, SQLite, and plain HTML, CSS, and JavaScript. The backend enforces the transfer rules and serves the web page at the same address as the API.
 
-`database/wiremit.sqlite3` stores demo customers, saved recipients, and transfers. `schema.sql` defines the tables and rules, `seed.sql` supplies the demo records, and `queries.sql` contains the three reports.
+## Start on Windows
 
-From the repository root, run these commands in PowerShell.
+Open PowerShell in `GT Practical`. With Python 3.13 or newer installed, run the following commands. The project uses Python's standard library, so there are no packages to install.
 
 ```powershell
 python -m database.setup
+python app.py
+```
+
+Open [http://127.0.0.1:8000](http://127.0.0.1:8000) and sign in with a demo customer name such as **Kudakwashe Kaseke**. The Home page links to **Send Money** and **Transaction History**. Use **Ctrl+C** in PowerShell to stop the server. Setup creates `database/wiremit.sqlite3` with fictional data on first run. Running setup again keeps any changes you made in the app.
+
+## Where to look
+
+| Location | What goes there |
+| --- | --- |
+| `app.py` | Fee calculation, input validation, API routes, and the local web server |
+| `database/` | Table definitions, sample data, the three SQL reports, and the setup command |
+| `web/` | Four editable pages in `signin.html`, `home.html`, `sendmoney.html`, and `transaction.html`, with shared styling and JavaScript |
+| `tests/` | Automated fee and API tests |
+| `.github/workflows/` | The workflow that runs tests on each push and pull request |
+
+## How the five tasks are handled
+
+1. **Database.** `database/schema.sql` defines customers, recipients, and transfers. Foreign keys enforce that the selected recipient belongs to the transfer's customer. Constraints enforce the amount limits, fee minimum, total, and allowed statuses. `database/seed.sql` adds three customers, four recipients, and ten transfers. `database/queries.sql` contains the three reports.
+2. **Fee.** `calculate_fee` in `app.py` applies 3%, enforces a USD 2.00 minimum, and rounds half up to the nearest cent. The original `0.3` charged 30%, `==` compared without applying the minimum, and `round(fee)` rounded to whole dollars. The tests cover every example in the brief and an extra rounding case.
+3. **API and web page.** The API validates input and saves new transfers as `PENDING`. A single conditional database update ensures only one request can cancel a pending transfer. The browser uses these same endpoints to create transfers, show history, filter by status, and cancel. It calls `/quote` for the live fee preview, so the preview and the saved transfer use the same calculation.
+4. **Run it anywhere.** The `Dockerfile` packages the API and pages. Compose runs a short setup job that loads the schema and sample data into a shared volume before starting the API. `.env.example` documents the local and Compose settings. GitHub Actions runs the Python tests, starts Compose, and checks the API and sample data on each push and pull request.
+5. **Present.** Follow the walkthrough below to create a valid transfer, see an invalid request rejected, cancel a pending transfer, and show all three SQL reports.
+
+## Run the tests and reports
+
+```powershell
+python -m unittest discover -s tests -v
 python -m database.setup --reports
 ```
 
-Setup creates the database if it is missing and preserves existing records when you run it again. The reports show pending transfers older than one hour, monthly amounts and fees per customer, and customers with no transfers. Set `DB_PATH` to a new file if you want to run the reports against fresh demo data.
+The tests create their own temporary databases. The reports use your active demo database and show pending transfers older than an hour, amounts and fees by customer for the current month, and customers without transfers.
+
+## Run with Docker Compose
+
+With Docker and Compose installed, run this from the project folder. The defaults match the local address above. To customize the defaults, run `Copy-Item .env.example .env` and edit `.env` first.
+
+```powershell
+docker compose up --build
+```
+
+Compose builds one image for both services. `db-init` exits with code `0` after seeding the database. When the API prints its running address, open the app or check [the health endpoint](http://127.0.0.1:8000/health) for `{"status":"ok"}`. Use the `WEB_PORT` value in the URL if you changed it.
+
+To show the SQL reports against the Docker database, use a second terminal.
+
+```powershell
+docker compose exec api python -m database.setup --reports
+```
+
+Run `docker compose down` to stop the services. Compose keeps the demo database in a named volume across restarts. If port 8000 is already in use, stop the Python server or set `WEB_PORT` in `.env` before starting Compose.
+
+| Setting | Default | Used by |
+| --- | --- | --- |
+| `DB_PATH` | `database/wiremit.sqlite3` | Local Python and the database setup command |
+| `APP_HOST` / `APP_PORT` | `127.0.0.1` / `8000` | Local server |
+| `DB_FILENAME` | `wiremit.sqlite3` | Compose, inside the shared `/data` volume |
+| `WEB_PORT` | `8000` | The host port exposed by Compose |
+
+Set local environment variables in PowerShell before running setup and the server, for example `$env:DB_PATH = 'database/demo.sqlite3'`. SQLite uses a local file and has no database password.
+
+## API
+
+| Method and path | Result |
+| --- | --- |
+| `GET /health` | `200` with `{"status":"ok"}`, or `503` if the database is unavailable |
+| `POST /transfers` | Accepts `customerId`, `recipientId`, and USD `amount`. Returns `201` with the transfer or `400` with a validation error |
+| `GET /transfers/{id}` | Returns the transfer, or `404` for a missing ID |
+| `PATCH /transfers/{id}/cancel` | Returns the cancelled transfer, `409` for a transfer that is no longer pending, or `404` for a missing ID |
+| `GET /customers/{id}/transfers` | Lists newest first. Supports an optional filter such as `?status=PENDING` |
+| `GET /customers` | Lists demo customers for the name-only sign-in |
+| `GET /customers/{id}/recipients` | Lists the customer's saved recipients |
+| `GET /quote?amount=100.00` | Returns the USD amount, fee, and total |
+
+## Walkthrough for the call
+
+For a fresh rehearsal, set `$env:DB_PATH = 'database/rehearsal.sqlite3'` in PowerShell before running setup and starting the app. Choose a filename you haven't used before so you start with the original sample data. If port 8000 is already in use, set `$env:APP_PORT = '8001'` in that PowerShell window and open `http://127.0.0.1:8001` for the rehearsal.
+
+1. Follow **Start on Windows** and sign in as **Kudakwashe Kaseke**. Open **Send Money** and choose a saved recipient. Enter `100.00`, point out the **$3.00** fee and **$103.00** total, then create the transfer.
+2. Enter `9.99` and submit. Show the amount validation message. Open **Transaction History** and check that the valid transfer is the newest row and shows **Pending**.
+3. Cancel the pending transfer you created. Select **Cancelled** in the history filter to find it again.
+4. In a second PowerShell window in `GT Practical`, set `DB_PATH` to the same filename if you used one for the rehearsal. Run `python -m database.setup --reports`. Show an older pending transfer, the monthly rollup, and **Nyasha Banda** as a customer with no transfers in the sample data.
+5. Explain why whole cents let the fee and SQL totals use exact arithmetic. For a next step, describe how server-side authentication would replace demo sign-in and limit access to each customer's own records.
+
+## Choices and assumptions
+
+- The focus is the API and data integrity. A small browser screen makes the full workflow easy to demonstrate while keeping the code readable.
+- Name-only sign-in selects one of the seeded demo customers. The browser remembers that customer in the current tab until sign-out.
+- SQLite is the brief's fallback and can run on this machine with Python alone. The data stores whole US cents and the API accepts amounts as JSON numbers or decimal strings with up to two decimal places. The minimum and maximum amounts are inclusive.
+- Timestamps and monthly reports use UTC. The browser displays timestamps in the browser's local time zone. Monthly totals include transfers in all statuses and include zero totals for customers with no activity that month.
+- A transfer starts as `PENDING` and can be cancelled. `PAID` and `FAILED` records in this practical come from the sample data.

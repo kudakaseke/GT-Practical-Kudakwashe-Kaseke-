@@ -1,0 +1,27 @@
+x-app: &app
+  image: wiremit-practical:local
+  environment:
+    DB_PATH: /data/${DB_FILENAME:-wiremit.sqlite3}
+  # Both services use the same SQLite file, and the volume keeps it across container restarts.
+  volumes:
+    - sqlite-data:/data
+
+services:
+  db-init:
+    <<: *app
+    # Build the shared image once, then prepare the SQLite file before the API starts.
+    build: .
+    command: ["python", "-m", "database.setup"]
+
+  api:
+    <<: *app
+    pull_policy: never
+    # Start the API once the setup container finishes creating or checking the database.
+    depends_on:
+      db-init:
+        condition: service_completed_successfully
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8000}:8000"
+
+volumes:
+  sqlite-data:
