@@ -29,6 +29,10 @@ WEB_FILES = {
     "/wiremit-logo.png": ("wiremit-logo.png", "image/png"),
 }
 STATUSES = {"PENDING", "PAID", "FAILED", "CANCELLED"}
+TRANSFER_ACTIONS = {
+    "approve": ("PAID", "approved"),
+    "cancel": ("CANCELLED", "cancelled"),
+}
 MAX_ID = 2**63 - 1  # The largest integer SQLite can store in a primary key.
 
 
@@ -116,17 +120,18 @@ def get_transfer(db, transfer_id):
     return row
 
 
-def cancel_transfer(db, transfer_id):
+def update_pending_transfer(db, transfer_id, action):
+    status, action_label = TRANSFER_ACTIONS[action]
     with db:
-        # Checking the status inside this UPDATE makes concurrent cancellations safe.
+        # Checking the status in the UPDATE lets only one action settle a pending transfer.
         row = db.execute(
-            """UPDATE transfers SET status = 'CANCELLED'
+            """UPDATE transfers SET status = ?
                WHERE id = ? AND status = 'PENDING' RETURNING *""",
-            (transfer_id,),
+            (status, transfer_id),
         ).fetchone()
         if row is None:
             get_transfer(db, transfer_id)  # Returns 404 when the transfer is missing.
-            raise ApiError(HTTPStatus.CONFLICT, "Only PENDING transfers can be cancelled.")
+            raise ApiError(HTTPStatus.CONFLICT, f"Only PENDING transfers can be {action_label}.")
     return transfer_json(row)
 
 
@@ -222,11 +227,11 @@ class RequestHandler(BaseHTTPRequestHandler):
         if self.command == "POST" and path == "/transfers":
             return create_transfer(db, self.read_json())
 
-        transfer = re.fullmatch(r"/transfers/([1-9][0-9]{0,18})(/cancel)?", path)
+        transfer = re.fullmatch(r"/transfers/([1-9][0-9]{0,18})(?:/(approve|cancel))?", path)
         if transfer and self.command == "GET" and not transfer[2]:
             return HTTPStatus.OK, transfer_json(get_transfer(db, single_route_id(transfer)))
         if transfer and self.command == "PATCH" and transfer[2]:
-            return HTTPStatus.OK, cancel_transfer(db, single_route_id(transfer))
+            return HTTPStatus.OK, update_pending_transfer(db, single_route_id(transfer), transfer[2])
 
         customer = re.fullmatch(r"/customers/([1-9][0-9]{0,18})/(recipients|transfers)", path)
         if customer and self.command == "GET":

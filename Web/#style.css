@@ -89,6 +89,7 @@ body, h1, p {
 }
 
 .sign-out,
+.approve-button,
 .cancel-button {
     border: 1px solid #d9e1db;
     border-radius: 7px;
@@ -486,10 +487,30 @@ select:disabled {
     color: #4a5953;
 }
 
+.transfer-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 6px;
+}
+
+.approve-button,
 .cancel-button {
     padding: 5px 9px;
 }
 
+.approve-button {
+    border-color: var(--green);
+    background: var(--green);
+    color: white;
+}
+
+.approve-button:hover:enabled {
+    border-color: var(--green-dark);
+    background: var(--green-dark);
+}
+
+.approve-button:disabled,
 .cancel-button:disabled {
     opacity: .55;
     cursor: default;

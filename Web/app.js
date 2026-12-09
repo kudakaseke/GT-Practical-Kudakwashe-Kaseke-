@@ -8,7 +8,9 @@ async function request(path, options) {
     // Read the response body so the page can display the API's validation message.
     const data = await response.json();
     if (!response.ok) {
-        throw new Error(data.error || `Request failed (${response.status}).`);
+        const error = new Error(data.error || `Request failed (${response.status}).`);
+        error.status = response.status;
+        throw error;
     }
     return data;
 }
@@ -193,13 +195,18 @@ function setupTransactions(customer) {
 
         const actionCell = document.createElement("td");
         if (transfer.status === "PENDING") {
-            const cancelButton = document.createElement("button");
-            cancelButton.type = "button";
-            cancelButton.className = "cancel-button";
-            cancelButton.textContent = "Cancel";
-            cancelButton.setAttribute("aria-label", `Cancel transfer #${transfer.id} to ${name}`);
-            cancelButton.addEventListener("click", () => cancelTransfer(transfer.id, cancelButton));
-            actionCell.append(cancelButton);
+            const actions = document.createElement("div");
+            actions.className = "transfer-actions";
+            for (const [action, label] of [["approve", "Approve"], ["cancel", "Cancel"]]) {
+                const button = document.createElement("button");
+                button.type = "button";
+                button.className = `${action}-button`;
+                button.textContent = label;
+                button.setAttribute("aria-label", `${label} transfer #${transfer.id} to ${name}`);
+                button.addEventListener("click", () => changeTransferStatus(transfer.id, action, actions));
+                actions.append(button);
+            }
+            actionCell.append(actions);
         }
         row.append(nameCell, amountCell, statusCell, actionCell);
         return row;
@@ -227,17 +234,23 @@ function setupTransactions(customer) {
         }
     }
 
-    async function cancelTransfer(id, button) {
-        button.disabled = true;
+    async function changeTransferStatus(id, action, actions) {
+        const buttons = actions.querySelectorAll("button");
+        buttons.forEach(button => { button.disabled = true; });
         showMessage(historyError);
         showMessage(historySuccess);
         try {
-            await request(`/transfers/${id}/cancel`, { method: "PATCH" });
-            showMessage(historySuccess, `Transfer #${id} cancelled.`);
+            const transfer = await request(`/transfers/${id}/${action}`, { method: "PATCH" });
+            const outcome = transfer.status === "PAID" ? "approved and marked as paid" : "cancelled";
+            showMessage(historySuccess, `Transfer #${id} ${outcome}.`);
             await loadTransfers();
         } catch (error) {
             showMessage(historyError, error.message);
-            button.disabled = false;
+            if (error.status === 404 || error.status === 409) {
+                await loadTransfers();
+            } else {
+                buttons.forEach(button => { button.disabled = false; });
+            }
         }
     }
 

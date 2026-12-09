@@ -96,6 +96,27 @@ class TransferApiTests(unittest.TestCase):
         self.assertEqual(self.request("PATCH", "/transfers/2/cancel")[0], 409)
         self.assertEqual(self.request("PATCH", "/transfers/999/cancel")[0], 404)
 
+    def test_approve_only_pending(self):
+        path = "/transfers/1/approve"
+        status, transfer = self.request("PATCH", path)
+        self.assertEqual(status, 200)
+        self.assertEqual(transfer["status"], "PAID")
+        self.assertEqual(self.request("GET", "/transfers/1"), (200, transfer))
+        self.assertIn(transfer, self.request("GET", "/customers/1/transfers?status=PAID")[1])
+        self.assertEqual(self.request("PATCH", path)[0], 409)
+        self.assertEqual(self.request("PATCH", "/transfers/1/cancel")[0], 409)
+        self.assertEqual(self.request("PATCH", "/transfers/6/approve")[0], 409)
+        self.assertEqual(self.request("PATCH", "/transfers/999/approve")[0], 404)
+
+    def test_concurrent_approval_and_cancellation_have_one_winner(self):
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            approve = pool.submit(self.request, "PATCH", "/transfers/1/approve")
+            cancel = pool.submit(self.request, "PATCH", "/transfers/1/cancel")
+            approved, cancelled = approve.result(), cancel.result()
+        self.assertEqual(sorted((approved[0], cancelled[0])), [200, 409])
+        expected_status = "PAID" if approved[0] == 200 else "CANCELLED"
+        self.assertEqual(self.request("GET", "/transfers/1")[1]["status"], expected_status)
+
     def test_concurrent_cancellations_have_one_winner(self):
         # Both requests target the same pending transfer. It can be cancelled only once.
         with ThreadPoolExecutor(max_workers=2) as pool:
