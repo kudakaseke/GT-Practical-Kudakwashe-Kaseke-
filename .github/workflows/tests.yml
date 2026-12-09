@@ -1,0 +1,48 @@
+name: Transfer tests
+
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - name: Run fee and API tests
+        run: python -m unittest discover -s tests -v
+      - name: Build and check Docker Compose
+        run: |
+          docker compose up --build --detach
+          curl --fail --silent --max-time 5 --retry 60 --retry-delay 2 --retry-all-errors \
+            http://127.0.0.1:8000/health
+          for path in / /home.html /sendmoney.html /transactionhistory.html /%23style.css /app.js /wiremit-logo.png; do
+            curl --fail --silent --show-error --max-time 5 --output /dev/null "http://127.0.0.1:8000${path}"
+          done
+          curl --fail --silent --show-error --max-time 5 http://127.0.0.1:8000/customers \
+            | python -c 'import json, sys; assert len(json.load(sys.stdin)) == 3, "Expected three seeded customers"'
+          docker compose exec -T api python - <<'PY'
+          from contextlib import closing
+          from database.setup import configured_database_path, connect
+
+          expected = {"customers": 3, "recipients": 4, "transfers": 10}
+          with closing(connect(configured_database_path())) as database:
+              actual = {
+                  table: database.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0]
+                  for table in expected
+              }
+          if actual != expected:
+              raise SystemExit(f"Expected seeded rows {expected}, found {actual}")
+          print(f"Verified seeded rows: {actual}")
+          PY
+          docker compose exec -T api python -m database.setup --reports
+      - name: Show container logs on failure
+        if: failure()
+        run: docker compose logs --no-color
+      - name: Stop Docker Compose
+        if: always()
+        run: docker compose down --volumes

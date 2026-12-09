@@ -8,7 +8,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 WORKDIR /app
 COPY app.py .
 COPY database/ database/
-COPY web/ web/
+COPY Web/ Web/
 
 EXPOSE 8000
 CMD ["python", "app.py"]
