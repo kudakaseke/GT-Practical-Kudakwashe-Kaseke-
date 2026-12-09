@@ -1,6 +1,14 @@
+@font-face {
+    font-family: Inter;
+    src: url("./inter.woff2") format("woff2");
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+}
+
 :root {
     color-scheme: light;
-    font-family: Inter, "Segoe UI", system-ui, sans-serif;
+    font-family: "Oktah Neue", "Okta Neue", OktaNeue, Inter, "Segoe UI", system-ui, sans-serif;
     color: #182821;
     background: #f5f7f4;
     --muted: #52635a;
@@ -87,10 +95,8 @@ body, h1, p {
     color: var(--green-dark);
 }
 
-.sign-out {
-    justify-self: end;
-    min-height: 36px;
-    padding: 6px 12px;
+.sign-out,
+.cancel-button {
     border: 1px solid #d9e1db;
     border-radius: 7px;
     background: white;
@@ -98,11 +104,18 @@ body, h1, p {
     font: inherit;
     font-size: .8125rem;
     font-weight: 650;
-    white-space: nowrap;
     cursor: pointer;
 }
 
-.sign-out:hover {
+.sign-out {
+    justify-self: end;
+    min-height: 36px;
+    padding: 6px 12px;
+    white-space: nowrap;
+}
+
+.sign-out:hover,
+.cancel-button:hover:enabled {
     background: #edf5ef;
 }
 
@@ -111,6 +124,7 @@ body, h1, p {
 }
 
 h1 {
+    font-family: Inter, system-ui, sans-serif;
     font-size: clamp(2rem, 4vw, 2.625rem);
     font-weight: 800;
     line-height: 1.13;
@@ -179,19 +193,53 @@ h1 {
     color: #1c5c3a;
 }
 
+.sign-in-card {
+    width: min(100%, 430px);
+    margin: clamp(18px, 6vw, 72px) auto 0;
+    padding: 30px;
+}
+
+.sign-in-card h1 {
+    font-size: 2rem;
+}
+
+.intro {
+    margin-top: 9px;
+    color: var(--muted);
+}
+
+#sign-in-form {
+    margin-top: 24px;
+}
+
+#sign-in-name {
+    width: 100%;
+    padding: 8px 12px;
+}
+
+#sign-in-name[aria-invalid="true"] {
+    border-color: #aa3b36;
+}
+
+.sign-in-card .primary-button {
+    margin-top: 7px;
+}
+
 .create-card {
     width: min(100%, 450px);
     margin-top: 24px;
     padding: 25px;
 }
 
-.transfer-form {
+.transfer-form,
+#sign-in-form {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: 9px;
 }
 
-.transfer-form label {
+.transfer-form label,
+#sign-in-form label {
     font-size: .875rem;
     font-weight: 650;
 }
@@ -200,8 +248,9 @@ h1 {
     margin-top: 9px;
 }
 
-.transfer-form select,
-.amount-field {
+select,
+.amount-field,
+#sign-in-name {
     min-height: 43px;
     border: 1px solid #cfdad0;
     border-radius: 9px;
@@ -209,19 +258,23 @@ h1 {
     color: inherit;
 }
 
-.transfer-form select,
+select,
 .amount-field input,
-.transfer-form .primary-button {
+#sign-in-name,
+.primary-button {
     font: inherit;
 }
 
-.transfer-form select {
-    width: 100%;
+select {
     padding: 7px 12px;
     cursor: pointer;
 }
 
-.transfer-form select:disabled {
+.transfer-form select {
+    width: 100%;
+}
+
+select:disabled {
     background: #f6f8f6;
     color: var(--muted);
     cursor: default;
@@ -302,7 +355,7 @@ h1 {
     font-weight: 650;
 }
 
-.transfer-form .primary-button {
+.primary-button {
     min-height: 45px;
     border: 0;
     border-radius: 9px;
@@ -312,14 +365,152 @@ h1 {
     cursor: pointer;
 }
 
-.transfer-form .primary-button:hover:enabled {
+.primary-button:hover:enabled {
     background: var(--green-dark);
 }
 
-.transfer-form .primary-button:disabled {
+.primary-button:disabled {
     background: #e1ebe5;
     color: var(--muted);
     cursor: default;
+}
+
+.history-card {
+    width: min(100%, 900px);
+    margin-top: 24px;
+}
+
+.history-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 20px 24px;
+}
+
+.history-header label {
+    color: var(--muted);
+    font-size: .875rem;
+    font-weight: 650;
+}
+
+.history-header select {
+    min-height: 37px;
+    font-size: .875rem;
+}
+
+.history-feedback {
+    margin: 0 24px 12px;
+}
+
+.empty-state {
+    padding: 35px 24px;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    text-align: center;
+}
+
+.table-scroll {
+    overflow-x: auto;
+    border-radius: 0 0 18px 18px;
+}
+
+.history-card table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: .875rem;
+}
+
+.history-card thead {
+    background: #f6f8f5;
+    color: var(--muted);
+}
+
+.history-card th {
+    font-size: .8125rem;
+    font-weight: 650;
+}
+
+.history-card :is(th, td) {
+    padding: 13px 10px;
+    border-top: 1px solid var(--line);
+}
+
+.history-card :is(th, td):first-child {
+    padding-left: 24px;
+}
+
+.history-card :is(th, td):last-child {
+    padding-right: 24px;
+    text-align: right;
+}
+
+.history-card td strong {
+    display: block;
+    font-weight: 650;
+}
+
+.history-card td small {
+    display: block;
+    margin-top: 4px;
+    color: var(--muted);
+    white-space: nowrap;
+}
+
+.amount-cell {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.status {
+    display: inline-block;
+    padding: 4px 8px;
+    border-radius: 20px;
+    font-size: .75rem;
+    font-weight: 650;
+    white-space: nowrap;
+}
+
+.status-pending {
+    background: #fff1d5;
+    color: #795111;
+}
+
+.status-paid {
+    background: #e1f1e6;
+    color: #1c5c3a;
+}
+
+.status-failed {
+    background: #fbe9e7;
+    color: #902f2f;
+}
+
+.status-cancelled {
+    background: #edf0ef;
+    color: #4a5953;
+}
+
+.cancel-button {
+    padding: 5px 9px;
+}
+
+.cancel-button:disabled {
+    opacity: .55;
+    cursor: default;
+}
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
 }
 
 @media (max-width: 650px) {
@@ -361,7 +552,21 @@ h1 {
         grid-template-columns: 1fr;
     }
 
-    .create-card {
+    .sign-in-card,
+    .create-card,
+    .history-header {
         padding: 18px;
+    }
+
+    .history-card :is(th, td) {
+        padding-inline: 7px;
+    }
+
+    .history-card :is(th, td):first-child {
+        padding-left: 14px;
+    }
+
+    .history-card :is(th, td):last-child {
+        padding-right: 14px;
     }
 }
