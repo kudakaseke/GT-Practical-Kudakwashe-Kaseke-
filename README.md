@@ -13,14 +13,14 @@ python app.py
 
 Open [http://127.0.0.1:8000](http://127.0.0.1:8000) and sign in with a demo customer name such as **Kudakwashe Kaseke**. The Home page links to **Send Money** and **Transaction History**. Use **Ctrl+C** in PowerShell to stop the server.
 
-The repository includes a demo copy of `database/wiremit.sqlite3`. The setup command creates and seeds the file if it is missing and preserves existing records when run again.
+The setup command creates `database/wiremit.sqlite3` from the schema and sample SQL when the file is missing. Running setup again preserves existing records. The SQLite file is generated locally.
 
 ## Where to look
 
 | Location | What goes there |
 | --- | --- |
 | [`app.py`](app.py) | Fee calculation, input validation, API routes, and the local web server |
-| [`database/`](database/) | The SQLite file `wiremit.sqlite3`, schema, sample data, reports, and setup command |
+| [`database/`](database/) | `schema.sql`, `seed.sql`, `queries.sql`, and `setup.py` for creating and querying the SQLite database |
 | [`Web/`](Web/) | [`signin.html`](Web/signin.html), [`home.html`](Web/home.html), [`sendmoney.html`](Web/sendmoney.html), and [`transactionhistory.html`](Web/transactionhistory.html), with shared [`#style.css`](Web/%23style.css) and [`app.js`](Web/app.js) |
 | [`tests/test_transfers.py`](tests/test_transfers.py) | Automated fee and API tests |
 | [`Dockerfile`](Dockerfile) and [`docker-compose.yml`](docker-compose.yml) | The app image and the database setup and API services |
@@ -96,12 +96,16 @@ Start the rehearsal with a fresh database. Set `$env:DB_PATH = 'database/rehears
 2. Enter `9.99` and submit. Show the amount validation message. Open **Transaction History** and check that the valid transfer is the newest row and shows **Pending**.
 3. Cancel the pending transfer you created. Select **Cancelled** in the history filter to find it again.
 4. In a second PowerShell window in the repository root, set `$env:DB_PATH` to the same file you used for the rehearsal. Run `python -m database.setup --reports`. Show an older pending transfer, the monthly rollup, and **Nyasha Banda** as a customer with no transfers in the fresh sample data.
-5. Explain why whole cents let the fee and SQL totals use exact arithmetic. For a next step, describe how server-side authentication would replace demo sign-in and limit access to each customer's own records.
+5. Explain why whole cents let the fee and SQL totals use exact arithmetic, then discuss the next improvement below.
 
 ## Choices and assumptions
 
-- The focus is the API and data integrity. A small browser screen makes the full workflow easy to demonstrate while keeping the code readable.
+- I focused on API validation and data integrity so fee calculation, recipient ownership, and transfer status rules apply consistently to every request. The browser pages make those rules easy to demonstrate.
 - Name-only sign-in selects one of the seeded demo customers. The browser remembers that customer in the current tab until sign-out.
 - SQLite is the brief's fallback and can run on this machine with Python alone. The data stores whole US cents and the API accepts amounts as JSON numbers or decimal strings with up to two decimal places. The minimum and maximum amounts are inclusive.
 - Timestamps and monthly reports use UTC. The browser displays timestamps in the browser's local time zone. Monthly totals include transfers in all statuses and include zero totals for customers with no activity that month.
 - A transfer starts as `PENDING` and can be cancelled. `PAID` and `FAILED` records in this practical come from the sample data.
+
+## Next improvement
+
+I would add server-side authentication and use the signed-in customer's identity to restrict access to their recipients, transfer history, and transfer actions.

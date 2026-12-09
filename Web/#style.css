@@ -13,6 +13,7 @@
     box-sizing: border-box;
 }
 
+/* Keep hidden controls out of the layout even when another rule sets display. */
 [hidden] {
     display: none !important;
 }
@@ -402,6 +403,7 @@ select:disabled {
     text-align: center;
 }
 
+/* Let the history table scroll without widening the rest of the page. */
 .table-scroll {
     overflow-x: auto;
     border-radius: 0 0 18px 18px;
@@ -504,6 +506,7 @@ select:disabled {
     white-space: nowrap;
 }
 
+/* Move navigation below the logo and sign-out button on narrow screens. */
 @media (max-width: 650px) {
     .header-content {
         grid-template-columns: 1fr auto;

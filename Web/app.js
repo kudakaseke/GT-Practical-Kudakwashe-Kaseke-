@@ -5,6 +5,7 @@ const statusLabels = { PENDING: "Pending", PAID: "Paid", FAILED: "Failed", CANCE
 
 async function request(path, options) {
     const response = await fetch(path, options);
+    // Read the response body so the page can display the API's validation message.
     const data = await response.json();
     if (!response.ok) {
         throw new Error(data.error || `Request failed (${response.status}).`);
@@ -37,6 +38,7 @@ function setupSignIn(customers) {
     });
     form.addEventListener("submit", event => {
         event.preventDefault();
+        // Ignore differences in case and extra spaces when matching a demo name.
         const enteredName = nameInput.value.trim().replace(/\s+/g, " ").toLowerCase();
         const customer = customers.find(({ name }) => name.toLowerCase() === enteredName);
         if (!customer) {
@@ -105,6 +107,7 @@ async function setupSendMoney(customer) {
         showMessage(formSuccess);
         viewHistory.hidden = true;
         try {
+            // Send the amount as text so the API can check its decimal precision.
             const transfer = await request("/transfers", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
@@ -203,6 +206,7 @@ function setupTransactions(customer) {
     }
 
     async function loadTransfers() {
+        // Keep older responses from replacing the results for the latest filter.
         const version = ++historyVersion;
         const filter = statusFilter.value;
         const query = filter ? `?status=${encodeURIComponent(filter)}` : "";
@@ -242,6 +246,7 @@ function setupTransactions(customer) {
 }
 
 async function start() {
+    // All pages share this script. The body's data-page attribute selects the setup to run.
     const page = document.body.dataset.page;
     const signInPage = page === "signin";
     const pageError = document.querySelector(signInPage ? "#sign-in-error" : "#page-error");
