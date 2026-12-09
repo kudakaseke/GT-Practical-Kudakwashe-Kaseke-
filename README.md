@@ -26,6 +26,7 @@ python -m database.setup --reports
 
 [GitHub Actions](.github/workflows/tests.yml) also runs the tests and checks Docker startup and database seeding.
 
-## Next improvement
+## Next improvements
 
-I would add server-side authentication so customers can access and manage only their own recipients and transfers.
+- Add server-side authentication so customers can access and manage only their own recipients and transfers.
+- Add idempotency keys to [transfer creation](app.py#L90). If a transfer was saved before a timeout, retrying with the same key would return the original transfer.
