@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sign in | Wiremit</title>
+    <link rel="stylesheet" href="/styles.css">
+    <script defer src="/app.js"></script>
+</head>
+<body data-page="signin">
+    <header class="site-header">
+        <div class="container header-content">
+            <div class="brand-logo">
+                <img src="/wiremit-logo.png" alt="Wiremit, Smart Money Solutions" width="761" height="222">
+            </div>
+        </div>
+    </header>
+
+    <main class="container main-content">
+        <section class="card sign-in-card" aria-labelledby="sign-in-title">
+            <h1 id="sign-in-title">Sign in</h1>
+            <p class="intro">Enter a demo customer name to continue.</p>
+            <!-- The demo sign-in looks up this name in the customer list. -->
+            <form id="sign-in-form">
+                <label for="sign-in-name">Full name</label>
+                <input id="sign-in-name" name="name" type="text" autocomplete="name"
+                    aria-describedby="demo-names sign-in-error" required>
+                <p class="field-hint" id="demo-names" hidden></p>
+                <p class="feedback error" id="sign-in-error" role="alert" hidden></p>
+                <button class="primary-button" id="sign-in-button" type="submit" disabled>Sign in</button>
+            </form>
+        </section>
+    </main>
+</body>
+</html>
