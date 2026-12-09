@@ -1,1 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Transaction History | Wiremit</title>
+    <link rel="stylesheet" href="/styles.css">
+    <script defer src="/app.js"></script>
+</head>
+<body data-page="transaction">
+    <header class="site-header">
+        <div class="container header-content">
+            <div class="brand-logo">
+                <img src="/wiremit-logo.png" alt="Wiremit, Smart Money Solutions" width="761" height="222">
+            </div>
+            <nav class="main-nav" id="main-nav" aria-label="Main navigation" hidden>
+                <a href="/home.html">Home</a>
+                <a href="/sendmoney.html">Send Money</a>
+                <a href="/transaction.html" aria-current="page">Transaction History</a>
+            </nav>
+            <button class="secondary-button sign-out" id="sign-out" type="button" hidden>Sign out</button>
+        </div>
+    </header>
+
+    <main class="container main-content">
+        <p class="feedback error" id="page-error" role="alert" hidden></p>
+        <section id="page-content" aria-labelledby="history-title" hidden>
+            <h1 id="history-title">Transaction History</h1>
+            <div class="card history-card">
+                <div class="history-header">
+                    <label for="status-filter">Filter by status</label>
+                    <select id="status-filter">
+                        <option value="">All statuses</option>
+                        <option value="PENDING">Pending</option>
+                        <option value="PAID">Paid</option>
+                        <option value="FAILED">Failed</option>
+                        <option value="CANCELLED">Cancelled</option>
+                    </select>
+                </div>
+                <p class="feedback error history-feedback" id="history-error" role="alert" hidden></p>
+                <p class="feedback success history-feedback" id="history-success" role="status" hidden></p>
+                <p class="empty-state" id="history-message" role="status">Loading transfers…</p>
+                <div class="table-scroll" id="table-scroll" tabindex="0" role="region" aria-label="Transfer history table" hidden>
+                    <table>
+                        <thead><tr>
+                            <th scope="col">Recipient</th>
+                            <th scope="col">Amount</th>
+                            <th scope="col">Status</th>
+                            <th scope="col"><span class="visually-hidden">Actions</span></th>
+                        </tr></thead>
+                        <!-- JavaScript adds a row for each transfer returned by the API. -->
+                        <tbody id="transfer-rows"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+</body>
+</html>
+
 
