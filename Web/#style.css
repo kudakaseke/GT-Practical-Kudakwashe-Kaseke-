@@ -117,6 +117,13 @@ h1 {
     letter-spacing: -.045em;
 }
 
+.card {
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: white;
+    box-shadow: 0 3px 12px #153d2310;
+}
+
 .home-actions {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -130,10 +137,6 @@ h1 {
     grid-template-columns: 1fr auto;
     gap: 6px 12px;
     padding: 22px;
-    border: 1px solid var(--line);
-    border-radius: 18px;
-    background: white;
-    box-shadow: 0 3px 12px #153d2310;
     color: inherit;
     text-decoration: none;
 }
@@ -160,12 +163,163 @@ h1 {
     font-size: 1.375rem;
 }
 
-.feedback.error {
+.feedback {
     padding: 9px 11px;
     border-radius: 8px;
+    font-size: .875rem;
+}
+
+.feedback.error {
     background: #fbe9e7;
     color: #902f2f;
+}
+
+.feedback.success {
+    background: #e1f1e6;
+    color: #1c5c3a;
+}
+
+.create-card {
+    width: min(100%, 450px);
+    margin-top: 24px;
+    padding: 25px;
+}
+
+.transfer-form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 9px;
+}
+
+.transfer-form label {
     font-size: .875rem;
+    font-weight: 650;
+}
+
+.transfer-form label[for="amount"] {
+    margin-top: 9px;
+}
+
+.transfer-form select,
+.amount-field {
+    min-height: 43px;
+    border: 1px solid #cfdad0;
+    border-radius: 9px;
+    background: white;
+    color: inherit;
+}
+
+.transfer-form select,
+.amount-field input,
+.transfer-form .primary-button {
+    font: inherit;
+}
+
+.transfer-form select {
+    width: 100%;
+    padding: 7px 12px;
+    cursor: pointer;
+}
+
+.transfer-form select:disabled {
+    background: #f6f8f6;
+    color: var(--muted);
+    cursor: default;
+}
+
+.amount-field {
+    display: flex;
+    align-items: center;
+}
+
+.amount-field:focus-within {
+    outline: 3px solid #287e64;
+    outline-offset: 3px;
+}
+
+.amount-field span {
+    padding-inline: 12px;
+    border-right: 1px solid var(--line);
+    color: var(--muted);
+    font-size: .8125rem;
+    font-weight: 700;
+}
+
+.amount-field input {
+    min-width: 0;
+    flex: 1;
+    padding: 9px 11px;
+    border: 0;
+    border-radius: inherit;
+    outline: 0;
+    color: inherit;
+}
+
+.field-hint {
+    color: var(--muted);
+    font-size: .8125rem;
+}
+
+.breakdown {
+    display: grid;
+    gap: 12px;
+    margin: 9px 0 5px;
+    padding: 15px;
+    border-radius: 10px;
+    background: #f0f6f1;
+    font-size: .875rem;
+}
+
+.breakdown div {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.breakdown small {
+    display: block;
+    margin-top: 3px;
+    color: var(--muted);
+}
+
+.breakdown dd {
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.breakdown .total {
+    padding-top: 12px;
+    border-top: 1px solid #dce7de;
+    color: #154a37;
+    font-weight: 700;
+}
+
+.transfer-form .text-link {
+    justify-self: start;
+    color: var(--green-dark);
+    font-size: .875rem;
+    font-weight: 650;
+}
+
+.transfer-form .primary-button {
+    min-height: 45px;
+    border: 0;
+    border-radius: 9px;
+    background: var(--green);
+    color: white;
+    font-weight: 650;
+    cursor: pointer;
+}
+
+.transfer-form .primary-button:hover:enabled {
+    background: var(--green-dark);
+}
+
+.transfer-form .primary-button:disabled {
+    background: #e1ebe5;
+    color: var(--muted);
+    cursor: default;
 }
 
 @media (max-width: 650px) {
@@ -205,5 +359,9 @@ h1 {
 
     .home-actions {
         grid-template-columns: 1fr;
+    }
+
+    .create-card {
+        padding: 18px;
     }
 }
