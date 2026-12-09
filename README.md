@@ -29,4 +29,3 @@ python -m database.setup --reports
 ## Next improvements
 
 - Add server-side authentication so customers can access and manage only their own recipients and transfers.
-- Add idempotency keys to [transfer creation](app.py#L90). If a transfer was saved before a timeout, retrying with the same key would return the original transfer.
