@@ -1,1 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Send Money | Wiremit</title>
+    <link rel="stylesheet" href="/styles.css">
+    <script defer src="/app.js"></script>
+</head>
+<body data-page="sendmoney">
+    <header class="site-header">
+        <div class="container header-content">
+            <div class="brand-logo">
+                <img src="/wiremit-logo.png" alt="Wiremit, Smart Money Solutions" width="761" height="222">
+            </div>
+            <nav class="main-nav" id="main-nav" aria-label="Main navigation" hidden>
+                <a href="/home.html">Home</a>
+                <a href="/sendmoney.html" aria-current="page">Send Money</a>
+                <a href="/transaction.html">Transaction History</a>
+            </nav>
+            <button class="secondary-button sign-out" id="sign-out" type="button" hidden>Sign out</button>
+        </div>
+    </header>
+
+    <main class="container main-content">
+        <p class="feedback error" id="page-error" role="alert" hidden></p>
+        <section id="page-content" aria-labelledby="send-title" hidden>
+            <h1 id="send-title">Send Money</h1>
+            <div class="card create-card">
+                <!-- JavaScript submits to the API and shows its validation messages here. -->
+                <form class="transfer-form" id="transfer-form" novalidate>
+                    <label for="recipient">Recipient</label>
+                    <select id="recipient" name="recipient" disabled required>
+                        <option value="">Select a saved recipient</option>
+                    </select>
+
+                    <label for="amount">Amount to send</label>
+                    <div class="amount-field">
+                        <span aria-hidden="true">USD</span>
+                        <input id="amount" name="amount" inputmode="decimal" placeholder="0.00"
+                            aria-describedby="amount-hint form-error" autocomplete="off" required>
+                    </div>
+                    <p class="field-hint" id="amount-hint">USD 10.00 to USD 1,000.00 per transfer</p>
+
+                    <dl class="breakdown" aria-live="polite">
+                        <div><dt>Transfer fee <small>3% · USD 2.00 minimum</small></dt><dd id="fee">—</dd></div>
+                        <div class="total"><dt>Total to pay</dt><dd id="total">—</dd></div>
+                    </dl>
+
+                    <p class="feedback error" id="form-error" role="alert" hidden></p>
+                    <p class="feedback success" id="form-success" role="status" hidden></p>
+                    <a class="text-link" id="view-history" href="/transaction.html" hidden>View transaction history</a>
+                    <button class="primary-button" id="submit-transfer" type="submit" disabled>Create transfer</button>
+                </form>
+            </div>
+        </section>
+    </main>
+</body>
+</html>
 
